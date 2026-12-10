@@ -1,1 +1,36 @@
-PERSON Me Replace this file with YOUR network. See Section 10 of the assignment.
+PERSON Chris Guild leader and skilled swordsman
+PERSON Evan knight of the Aces Guild
+PERSON James Traveling scout and mapmaker
+PERSON Seraphina Royal mage from the northern kingdom
+PERSON Geltric Blacksmith who forges legendary weapons
+PERSON Asta Determined warrior who never gives up
+PERSON Yuno Wind mage with extraordinary talent
+PERSON Noelle Water mage from a noble family
+PERSON Alina Healer who protects injured adventurers
+PERSON Tyler Tavern keeper and information broker
+PERSON Cody Traveling merchant and trader
+PERSON Flynn Messenger who delivers royal letters
+PERSON Steven Captain of the town guard
+PERSON David Village scribe and historian
+PERSON Justice Paladin sworn to protect the innocent
+PERSON Arthur Knight commander of the western fortress
+PERSON Rumplestein Mysterious hermit who lives beyond the forest
+
+FRIENDS Chris Evan
+FRIENDS Evan James
+FRIENDS James Seraphina
+FRIENDS Seraphina Geltric
+FRIENDS Geltric Asta
+FRIENDS Asta Yuno
+FRIENDS Yuno Noelle
+FRIENDS Noelle Alina
+FRIENDS Chris James
+FRIENDS Evan Seraphina
+FRIENDS Asta Noelle
+FRIENDS Tyler Cody
+FRIENDS Tyler Flynn
+FRIENDS Cody Flynn
+FRIENDS Flynn Steven
+FRIENDS Steven David
+FRIENDS Cody Steven
+FRIENDS Justice Arthur
