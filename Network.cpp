@@ -160,6 +160,37 @@ bool Network::load(const std::string& fileName) {
 //   - Use Queue<int>. enqueue(new int(v)). Every pointer you dequeue, you delete.
 //   - Visit neighbors in the order neighbors() gives them.
 void Network::bfs(int start, int* parent, int* dist) const {
+    int n = graph_.numVertices();
+
+    for (int v = 0; v < n; ++v) {
+        parent[v] = -1;
+        dist[v] = -1;
+    }
+
+    Queue<int> queue;
+
+    dist[start] = 0;
+    queue.enqueue(new int(start));
+
+    while (!queue.isEmpty()) {
+        int* current = queue.dequeue();
+        int v = *current;
+        delete current;
+
+        Node<int>* neighbor = graph_.neighbors(v);
+
+        while (neighbor != nullptr) {
+            int w = *neighbor->data;
+
+            if (dist[w] == -1) {
+                dist[w] = dist[v] + 1;
+                parent[w] = v;
+                queue.enqueue(new int(w));
+            }
+
+            neighbor = neighbor->next;
+        }
+    }
 }
 
 // TODO 10: print how a and b are connected.
@@ -174,6 +205,66 @@ void Network::bfs(int start, int* parent, int* dist) const {
 //       Path: <a> -> <name> -> ... -> <b>
 //   Hint: parent[] walks the path BACKWARD, from b to a.
 void Network::degreesOfSeparation(const std::string& a, const std::string& b) const {
+    int start = indexOf(a);
+
+    if (start == -1) {
+        std::cout << "Error: " << a << " is not in the network." << std::endl;
+        return;
+    }
+
+    int end = indexOf(b);
+
+    if (end == -1) {
+        std::cout << "Error: " << b << " is not in the network." << std::endl;
+        return;
+    }
+
+    if (start == end) {
+        std::cout << "That is the same person." << std::endl;
+        return;
+    }
+
+    int n = graph_.numVertices();
+    int* parent = new int[n];
+    int* dist = new int[n];
+
+    bfs(start, parent, dist);
+
+    if (dist[end] == -1) {
+        std::cout << a << " and " << b << " are not connected." << std::endl;
+
+        delete[] parent;
+        delete[] dist;
+        return;
+    }
+
+    std::cout << "Degrees of separation: " << dist[end] << std::endl;
+
+    int* path = new int[n];
+    int pathLength = 0;
+    int current = end;
+
+    while (current != -1) {
+        path[pathLength] = current;
+        pathLength++;
+        current = parent[current];
+    }
+
+    std::cout << "Path: ";
+
+    for (int i = pathLength - 1; i >= 0; --i) {
+        std::cout << people_[path[i]]->getName();
+
+        if (i > 0) {
+            std::cout << " -> ";
+        }
+    }
+
+    std::cout << std::endl;
+
+    delete[] path;
+    delete[] parent;
+    delete[] dist;
 }
 
 // TODO 11: suggest new friends for name: friends of friends who are not
@@ -188,6 +279,50 @@ void Network::degreesOfSeparation(const std::string& a, const std::string& b) co
 //     If there are none, print:
 //         (none)
 void Network::suggestFriends(const std::string& name) const {
+    int person = indexOf(name);
+
+    if (person == -1) {
+        std::cout << "Error: " << name
+                  << " is not in the network." << std::endl;
+        return;
+    }
+
+    std::cout << "Friend suggestions for " << name << ":" << std::endl;
+
+    int suggestions = 0;
+    int n = graph_.numVertices();
+
+    for (int candidate = 0; candidate < n; ++candidate) {
+        if (candidate == person ||
+            graph_.hasEdge(person, candidate)) {
+            continue;
+            }
+
+        int mutualFriends = 0;
+        Node<int>* friendNode = graph_.neighbors(person);
+
+        while (friendNode != nullptr) {
+            int friendVertex = *friendNode->data;
+
+            if (graph_.hasEdge(candidate, friendVertex)) {
+                mutualFriends++;
+            }
+
+            friendNode = friendNode->next;
+        }
+
+        if (mutualFriends > 0) {
+            std::cout << "  "
+                      << people_[candidate]->getName()
+                      << " (" << mutualFriends << " mutual)"
+                      << std::endl;
+            suggestions++;
+        }
+    }
+
+    if (suggestions == 0) {
+        std::cout << "  (none)" << std::endl;
+    }
 }
 
 // ===================== GROUPS =====================
@@ -196,6 +331,23 @@ void Network::suggestFriends(const std::string& name) const {
 //   - Must be recursive.
 //   - group[w] is 0 if w has not been given a group yet.
 void Network::markGroup(int v, int* group, int groupNumber) const {
+    if (group[v] != 0) {
+        return;
+    }
+
+    group[v] = groupNumber;
+
+    Node<int>* neighbor = graph_.neighbors(v);
+
+    while (neighbor != nullptr) {
+        int nextVertex = *neighbor->data;
+
+        if (group[nextVertex] == 0) {
+            markGroup(nextVertex, group, groupNumber);
+        }
+
+        neighbor = neighbor->next;
+    }
 }
 
 // TODO 13: print every friend group.
@@ -207,6 +359,52 @@ void Network::markGroup(int v, int* group, int groupNumber) const {
 //       Group <g> (<size>): <name>, <name>, ...
 //     with names in vertex order.
 void Network::friendGroups() const {
+    int n = graph_.numVertices();
+    int* group = new int[n];
+
+    for (int v = 0; v < n; ++v) {
+        group[v] = 0;
+    }
+
+    int groupCount = 0;
+
+    for (int v = 0; v < n; ++v) {
+        if (group[v] == 0) {
+            groupCount++;
+            markGroup(v, group, groupCount);
+        }
+    }
+
+    std::cout << "Friend groups: " << groupCount << std::endl;
+
+    for (int g = 1; g <= groupCount; ++g) {
+        int size = 0;
+
+        for (int v = 0; v < n; ++v) {
+            if (group[v] == g) {
+                size++;
+            }
+        }
+
+        std::cout << "Group " << g << " (" << size << "): ";
+
+        bool firstPerson = true;
+
+        for (int v = 0; v < n; ++v) {
+            if (group[v] == g) {
+                if (!firstPerson) {
+                    std::cout << ", ";
+                }
+
+                std::cout << people_[v]->getName();
+                firstPerson = false;
+            }
+        }
+
+        std::cout << std::endl;
+    }
+
+    delete[] group;
 }
 
 // ===================== STATS =====================
